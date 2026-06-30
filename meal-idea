@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meal plan — 20 months</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #639922; --green-bg: #EAF3DE; --green-text: #27500A;
+    --purple: #7F77DD; --purple-bg: #EEEDFE; --purple-text: #3C3489;
+    --teal-bg: #E1F5EE; --teal-text: #085041;
+    --blue-bg: #E6F1FB; --blue-text: #0C447C;
+    --amber-bg: #FAEEDA; --amber-text: #633806;
+    --red-bg: #FCEBEB; --red-text: #791F1F;
+    --border: #e2e0d8;
+    --text: #1a1a18;
+    --text-muted: #888780;
+    --text-secondary: #5f5e5a;
+    --surface: #ffffff;
+    --surface-alt: #f8f7f4;
+    --radius: 10px;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 1.5rem;
+  }
+  header h1 { font-size: 18px; font-weight: 600; }
+  header p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+  .tabs {
+    display: flex; gap: 6px; padding: 1rem 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 7px 16px; border-radius: 8px 8px 0 0;
+    border: 1px solid transparent; border-bottom: none;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    color: var(--text-secondary); background: transparent;
+    white-space: nowrap; transition: all 0.15s;
+  }
+  .tab.active {
+    background: var(--surface-alt); border-color: var(--border);
+    color: var(--text);
+  }
+  .tab:hover:not(.active) { color: var(--text); }
+  .main { padding: 1.25rem 1.5rem; max-width: 1100px; margin: 0 auto; }
+
+  /* Weekly table view */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 12px; }
+  th, td { border: 1px solid var(--border); padding: 9px 10px; vertical-align: top; text-align: left; }
+  th { background: var(--surface); font-weight: 600; font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.03em; }
+  th:first-child { width: 90px; }
+  td { background: var(--surface); line-height: 1.55; }
+  tr:hover td { background: #fdfcfa; }
+  .meal-time { display: block; font-size: 10px; color: var(--text-muted); font-weight: 400; text-transform: none; letter-spacing: 0; margin-top: 1px; }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 20px; margin: 2px 2px 0 0; font-weight: 500; line-height: 1.6; }
+  .t-avo { background: var(--green-bg); color: var(--green-text); }
+  .t-yog { background: var(--purple-bg); color: var(--purple-text); }
+  .t-chia { background: var(--teal-bg); color: var(--teal-text); }
+  .legend { display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+  .leg { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+  /* Day view */
+  .day-nav { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .day-btn {
+    padding: 6px 14px; border-radius: 20px;
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 13px; cursor: pointer; color: var(--text-secondary);
+    font-family: inherit; transition: all 0.15s;
+  }
+  .day-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .day-btn:hover:not(.active) { border-color: #aaa; color: var(--text); }
+  .nut-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1rem; }
+  .nut-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+  .nut-label { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+  .nut-val { font-size: 18px; font-weight: 600; }
+  .meal-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+  .meal-hdr { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--surface-alt); }
+  .meal-icon { font-size: 20px; line-height: 1; }
+  .meal-name { font-weight: 600; font-size: 14px; }
+  .meal-t { font-size: 12px; color: var(--text-muted); }
+  .meal-body { padding: 10px 14px; }
+  .food-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .food-row:last-child { border-bottom: none; }
+  .food-name { flex: 1; }
+  .food-portion { color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
+  .food-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+  .tip { margin-top: 10px; background: var(--blue-bg); border-radius: 8px; padding: 8px 12px; font-size: 12px; color: var(--blue-text); display: flex; gap: 7px; }
+  .b-protein { background: var(--blue-bg); color: var(--blue-text); }
+  .b-calcium { background: var(--green-bg); color: var(--green-text); }
+  .b-iron { background: var(--red-bg); color: var(--red-text); }
+  .b-fat { background: var(--amber-bg); color: var(--amber-text); }
+  .b-fiber { background: var(--purple-bg); color: var(--purple-text); }
+  @media (max-width: 520px) {
+    .nut-grid { grid-template-columns: repeat(2, 1fr); }
+    .main { padding: 1rem; }
+    header { padding: 1rem; }
+    .tabs { padding: 0.75rem 1rem 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Weekly meal plan</h1>
+  <p>20 months · 12.6 kg · 5 meals/day · ~1,000–1,200 kcal daily</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showView('week', this)">Weekly overview</button>
+  <button class="tab" onclick="showView('day', this)">Day by day</button>
+</div>
+
+<div class="main">
+
+  <!-- WEEKLY TABLE -->
+  <div id="view-week">
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:var(--green)"></div> Avocado</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--purple)"></div> Greek yogurt + chia seeds</div>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Meal</th>
+          <th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th><th>Friday</th><th>Saturday</th><th>Sunday</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Breakfast</strong><span class="meal-time">7:30 AM</span></td>
+          <td>Scrambled egg, wholemeal toast, banana, milk<br><span class="tag t-avo">Avocado mash</span></td>
+          <td>Oat porridge (full-fat milk), nut butter swirl<br><span class="tag t-avo">Avocado slices</span></td>
+          <td>Soft French toast, diced mango, milk<br><span class="tag t-avo">Avocado mash</span></td>
+          <td>Soft boiled egg, wholemeal soldiers, milk</td>
+          <td>Oat porridge, dried apricot, milk<br><span class="tag t-avo">Avocado slices</span></td>
+          <td>Egg & cheese omelette, toast, kiwi, milk<br><span class="tag t-avo">Avocado mash</span></td>
+          <td>Banana oat pancakes, yogurt drizzle, milk</td>
+        </tr>
+        <tr>
+          <td><strong>Morning snack</strong><span class="meal-time">10:00 AM</span></td>
+          <td><span class="tag t-yog">Greek yogurt</span><span class="tag t-chia">+ chia</span><br>with strawberries</td>
+          <td>Soft cheese triangle, ripe pear slices</td>
+          <td><span class="tag t-yog">Greek yogurt</span><span class="tag t-chia">+ chia</span><br>with blueberries</td>
+          <td>Diced watermelon, soft raisins</td>
+          <td>Cheese cubes, halved grapes</td>
+          <td>Almond butter rice cake, sliced banana</td>
+          <td>Cheese cubes, soft apple slices</td>
+        </tr>
+        <tr>
+          <td><strong>Lunch</strong><span class="meal-time">12:30 PM</span></td>
+          <td>Shredded chicken, soft millet, steamed broccoli & carrot</td>
+          <td>Flaked salmon, sweet potato mash, steamed peas, milk</td>
+          <td>Soft tofu cubes, soft buckwheat, stir-fried bok choy, egg drop soup</td>
+          <td>Chicken & barley porridge with pumpkin & tofu</td>
+          <td>Chicken liver pâté on toast, soft pasta, steamed carrots & broccoli, milk</td>
+          <td>Baked salmon, mashed potato, peas & corn, milk</td>
+          <td>Scrambled eggs with spinach, toast, tomatoes, milk</td>
+        </tr>
+        <tr>
+          <td><strong>Afternoon snack</strong><span class="meal-time">3:30 PM</span></td>
+          <td>Cheddar cubes, rice cakes, cucumber spears</td>
+          <td><span class="tag t-yog">Greek yogurt</span><span class="tag t-chia">+ chia</span><br>with mango</td>
+          <td>Banana with almond butter, cheese cube</td>
+          <td>Mini banana pancakes<br><span class="tag t-yog">Greek yogurt</span><span class="tag t-chia">+ chia</span></td>
+          <td><span class="tag t-yog">Greek yogurt</span><span class="tag t-chia">+ chia</span><br>with mango</td>
+          <td><span class="tag t-yog">Greek yogurt</span><span class="tag t-chia">+ chia</span><br>with stewed apple</td>
+          <td>Hummus with pita fingers<br><span class="tag t-yog">Greek yogurt</span><span class="tag t-chia">+ chia</span></td>
+        </tr>
+        <tr>
+          <td><strong>Dinner</strong><span class="meal-time">6:00 PM</span></td>
+          <td>Red lentil dal, soft pearl barley, spinach, milk</td>
+          <td>Chicken & veg millet porridge, kai lan, sesame oil</td>
+          <td>Minced beef buckwheat pasta, tomato sauce, parmesan, broccoli</td>
+          <td>Steamed fish fillet, soft buckwheat, silken tofu & spinach broth</td>
+          <td>Steamed egg with minced pork, soft millet, kai lan</td>
+          <td>Mild chicken coconut curry, soft millet, wilted spinach</td>
+          <td>Slow-cooked beef & veg stew, pearl barley or mashed potato, broccoli & carrots</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- DAY VIEW -->
+  <div id="view-day" style="display:none">
+    <div class="day-nav" id="day-nav"></div>
+    <div class="nut-grid" id="nut-grid"></div>
+    <div id="day-meals"></div>
+  </div>
+
+</div>
+
+<script>
+const days = [
+  {
+    day:"Monday", nutrients:{kcal:1080,protein:"38g",calcium:"620mg",iron:"8mg"},
+    meals:[
+      {name:"Breakfast",time:"7:30 AM",icon:"🌅",tip:"Avocado provides heart-healthy monounsaturated fat essential for brain development.",
+       foods:[
+        {name:"Scrambled egg with olive oil",portion:"1 whole egg",tags:["protein","fat"]},
+        {name:"Wholemeal toast fingers",portion:"1 slice",tags:["fiber","iron"]},
+        {name:"Avocado mash",portion:"2–3 tbsp",tags:["fat"]},
+        {name:"Full-fat milk",portion:"120 ml",tags:["calcium","fat"]},
+        {name:"Sliced banana",portion:"½ medium",tags:["fiber"]},
+      ]},
+      {name:"Morning snack",time:"10:00 AM",icon:"🍓",tip:"Chia seeds add omega-3, fiber, and calcium — perfect sprinkled on yogurt.",
+       foods:[
+        {name:"Full-fat Greek yogurt",portion:"80g",tags:["calcium","protein","fat"]},
+        {name:"Chia seeds",portion:"½ tsp",tags:["fat","fiber","calcium"]},
+        {name:"Mashed strawberries",portion:"4–5 berries",tags:["fiber"]},
+      ]},
+      {name:"Lunch",time:"12:30 PM",icon:"🍽️",tip:"Pair iron-rich chicken with vitamin C from carrots to boost iron absorption.",
+       foods:[
+        {name:"Soft-cooked chicken (finely shredded)",portion:"40g",tags:["protein","iron"]},
+        {name:"Soft cooked millet",portion:"4 tbsp cooked",tags:["fiber"]},
+        {name:"Steamed broccoli & carrot",portion:"3–4 tbsp",tags:["calcium","iron","fiber"]},
+      ]},
+      {name:"Afternoon snack",time:"3:30 PM",icon:"🧀",
+       foods:[
+        {name:"Cheddar cheese cubes",portion:"20g",tags:["calcium","fat","protein"]},
+        {name:"Soft rice cakes",portion:"2 pieces",tags:[]},
+        {name:"Cucumber spears (peeled)",portion:"a few sticks",tags:["fiber"]},
+      ]},
+      {name:"Dinner",time:"6:00 PM",icon:"🌙",tip:"Lentils are one of the best plant-based iron sources — great for toddlers.",
+       foods:[
+        {name:"Red lentil dal (mild, no chilli)",portion:"5–6 tbsp",tags:["protein","iron","fiber"]},
+        {name:"Soft pearl barley",portion:"4 tbsp cooked",tags:["fiber"]},
+        {name:"Spinach stirred into dal",portion:"1 handful",tags:["iron","calcium"]},
+        {name:"Full-fat milk",portion:"120 ml",tags:["calcium","fat"]},
+      ]},
+    ]
+  },
+  {
+    day:"Tuesday", nutrients:{kcal:1050,protein:"36g",calcium:"600mg",iron:"7mg"},
+    meals:[
+      {name:"Breakfast",time:"7:30 AM",icon:"🌅",tip:"Avocado slices alongside porridge add creaminess and healthy fat for sustained energy.",
+       foods:[
+        {name:"Oat porridge with full-fat milk",portion:"4–5 tbsp cooked",tags:["fiber","iron","calcium"]},
+        {name:"Mashed banana stirred in",portion:"½ medium",tags:["fiber"]},
+        {name:"Nut butter swirl (peanut or almond)",portion:"1 tsp",tags:["protein","fat","iron"]},
+        {name:"Avocado slices",portion:"3–4 slices",tags:["fat"]},
+      ]},
+      {name:"Morning snack",time:"10:00 AM",icon:"🍐",
+       foods:[
+        {name:"Full-fat cheese triangle",portion:"~20g",tags:["calcium","fat","protein"]},
+        {name:"Soft ripe pear slices",portion:"½ pear",tags:["fiber"]},
+      ]},
+      {name:"Lunch",time:"12:30 PM",icon:"🍽️",tip:"Fish twice a week provides omega-3 for brain and eye development.",
+       foods:[
+        {name:"Flaked salmon (baked, no bones)",portion:"40g",tags:["protein","fat"]},
+        {name:"Soft sweet potato mash",portion:"4 tbsp",tags:["fiber","fat"]},
+        {name:"Steamed peas",portion:"3 tbsp",tags:["protein","fiber","iron"]},
+        {name:"Full-fat milk",portion:"100 ml",tags:["calcium","fat"]},
+      ]},
+      {name:"Afternoon snack",time:"3:30 PM",icon:"🥣",tip:"Chia seeds boost this snack with omega-3 and extra calcium.",
+       foods:[
+        {name:"Full-fat Greek yogurt",portion:"80g",tags:["calcium","protein","fat"]},
+        {name:"Chia seeds",portion:"½ tsp",tags:["fat","fiber","calcium"]},
+        {name:"Mashed mango",portion:"2 tbsp",tags:["fiber"]},
+      ]},
+      {name:"Dinner",time:"6:00 PM",icon:"🌙",
+       foods:[
+        {name:"Chicken & vegetable millet porridge",portion:"1 bowl (~200ml)",tags:["protein","iron"]},
+        {name:"Finely chopped spinach or kai lan",portion:"1 handful",tags:["iron","calcium"]},
+        {name:"Sesame oil drizzle",portion:"½ tsp",tags:["fat"]},
+      ]},
+    ]
+  },
+  {
+    day:"Wednesday", nutrients:{kcal:1090,protein:"37g",calcium:"640mg",iron:"8mg"},
+    meals:[
+      {name:"Breakfast",time:"7:30 AM",icon:"🌅",tip:"French toast with avocado is a great high-fat, high-protein combo to start the day.",
+       foods:[
+        {name:"Soft French toast (egg + milk dip)",portion:"1 slice",tags:["protein","calcium","fat"]},
+        {name:"Avocado mash",portion:"2–3 tbsp",tags:["fat"]},
+        {name:"Diced mango or papaya",portion:"4 tbsp",tags:["fiber"]},
+        {name:"Full-fat milk",portion:"120 ml",tags:["calcium","fat"]},
+      ]},
+      {name:"Morning snack",time:"10:00 AM",icon:"🫐",tip:"Chia seeds sprinkled on yogurt add texture toddlers often enjoy.",
+       foods:[
+        {name:"Full-fat Greek yogurt",portion:"80g",tags:["calcium","protein","fat"]},
+        {name:"Chia seeds",portion:"½ tsp",tags:["fat","fiber","calcium"]},
+        {name:"Blueberries",portion:"small handful",tags:["fiber"]},
+      ]},
+      {name:"Lunch",time:"12:30 PM",icon:"🍽️",tip:"Fortified tofu is an excellent calcium source alongside dairy.",
+       foods:[
+        {name:"Soft tofu cubes, lightly pan-fried",portion:"60g",tags:["protein","calcium","iron"]},
+        {name:"Soft buckwheat groats",portion:"4 tbsp cooked",tags:["fiber","protein"]},portion:"3–4 tbsp",tags:["calcium","iron","fiber"]},
+        {name:"Egg drop soup (mild)",portion:"small bowl",tags:["protein"]},
+      ]},
+      {name:"Afternoon snack",time:"3:30 PM",icon:"🍌",
+       foods:[
+        {name:"Sliced banana with almond butter",portion:"½ banana + 1 tsp",tags:["fiber","fat","protein"]},
+        {name:"Small cube of cheese",portion:"15g",tags:["calcium","fat"]},
+      ]},
+      {name:"Dinner",time:"6:00 PM",icon:"🌙",
+       foods:[
+        {name:"Minced beef (well cooked, soft)",portion:"40g",tags:["protein","iron","fat"]},
+        {name:"Soft buckwheat pasta with tomato sauce (no salt)",portion:"4–5 tbsp",tags:["fiber","protein"]},
+        {name:"Grated parmesan on top",portion:"1 tsp",tags:["calcium"]},
+        {name:"Steamed broccoli",portion:"3 florets",tags:["calcium","fiber"]},
+      ]},
+    ]
+  },
+  {
+    day:"Thursday", nutrients:{kcal:1060,protein:"35g",calcium:"610mg",iron:"7mg"},
+    meals:[
+      {name:"Breakfast",time:"7:30 AM",icon:"🌅",
+       foods:[
+        {name:"Soft boiled egg, halved",portion:"1 whole egg",tags:["protein","fat","iron"]},
+        {name:"Wholemeal soldiers (thin strips)",portion:"1 slice",tags:["fiber","iron"]},
+        {name:"Full-fat milk",portion:"120 ml",tags:["calcium","fat"]},
+      ]},
+      {name:"Morning snack",time:"10:00 AM",icon:"🍉",
+       foods:[
+        {name:"Diced watermelon or rockmelon",portion:"6–8 small cubes",tags:["fiber"]},
+        {name:"Soft raisins",portion:"1 tbsp",tags:["iron","fiber"]},
+      ]},
+      {name:"Lunch",time:"12:30 PM",icon:"🍽️",tip:"Congee is easy to digest and perfect for mixing in extra vegetables.",
+       foods:[
+        {name:"Chicken & pearl barley porridge with ginger (no salt)",portion:"1 bowl",tags:["protein","fiber"]},
+        {name:"Diced pumpkin stirred in",portion:"3 tbsp",tags:["fiber","fat"]},
+        {name:"Soft tofu cubes",portion:"30g",tags:["protein","calcium"]},
+      ]},
+      {name:"Afternoon snack",time:"3:30 PM",icon:"🥣",tip:"Chia seeds are a great source of ALA omega-3 for toddler brain health.",
+       foods:[
+        {name:"Mini banana-oat-egg pancakes",portion:"2–3 small",tags:["protein","fiber","iron"]},
+        {name:"Full-fat Greek yogurt",portion:"3 tbsp",tags:["calcium","protein","fat"]},
+        {name:"Chia seeds",portion:"½ tsp",tags:["fat","fiber","calcium"]},
+      ]},
+      {name:"Dinner",time:"6:00 PM",icon:"🌙",
+       foods:[
+        {name:"Steamed fish fillet (snapper or cod)",portion:"40g",tags:["protein","fat"]},
+        {name:"Soft buckwheat groats",portion:"4 tbsp cooked",tags:["fiber","protein"]},
+        {name:"Silken tofu & spinach in mild broth",portion:"small bowl",tags:["calcium","iron","protein"]},
+      ]},
+    ]
+  },
+  {
+    day:"Friday", nutrients:{kcal:1100,protein:"40g",calcium:"650mg",iron:"9mg"},
+    meals:[
+      {name:"Breakfast",time:"7:30 AM",icon:"🌅",tip:"Dried apricots are iron-rich — pair with vitamin C from orange juice to help absorption.",
+       foods:[
+        {name:"Oat porridge with full-fat milk",portion:"4 tbsp cooked",tags:["fiber","iron","calcium"]},
+        {name:"Dried apricot pieces (soft, cut small)",portion:"3–4 pieces",tags:["iron","fiber"]},
+        {name:"Avocado slices",portion:"3–4 slices",tags:["fat"]},
+        {name:"Full-fat milk",portion:"120 ml",tags:["calcium","fat"]},
+      ]},
+      {name:"Morning snack",time:"10:00 AM",icon:"🍇",
+       foods:[
+        {name:"Cubed cheese + soft halved grapes",portion:"20g cheese + 5–6 grapes",tags:["calcium","fat","fiber"]},
+      ]},
+      {name:"Lunch",time:"12:30 PM",icon:"🍽️",tip:"Liver is incredibly nutrient-dense — limit to once a week due to high vitamin A.",
+       foods:[
+        {name:"Chicken liver pâté on toast fingers",portion:"1–2 tsp",tags:["iron","protein","fat"]},
+        {name:"Soft pasta (small shapes, e.g. ditalini)",portion:"4 tbsp cooked",tags:["fiber"]},
+        {name:"Steamed carrots & broccoli",portion:"3–4 tbsp",tags:["fiber","calcium","iron"]},
+        {name:"Full-fat milk",portion:"100 ml",tags:["calcium","fat"]},
+      ]},
+      {name:"Afternoon snack",time:"3:30 PM",icon:"🥭",tip:"Mango is rich in vitamin C which helps iron absorption from other meals.",
+       foods:[
+        {name:"Full-fat Greek yogurt",portion:"80g",tags:["calcium","protein","fat"]},
+        {name:"Chia seeds",portion:"½ tsp",tags:["fat","fiber","calcium"]},
+        {name:"Mashed mango",portion:"2 tbsp",tags:["fiber"]},
+      ]},
+      {name:"Dinner",time:"6:00 PM",icon:"🌙",
+       foods:[
+        {name:"Steamed egg with minced pork (蒸蛋)",portion:"40g pork + 1 egg",tags:["protein","fat","iron"]},
+        {name:"Soft cooked millet",portion:"4 tbsp",tags:["fiber"]},portion:"3 tbsp",tags:["calcium","iron","fiber"]},
+      ]},
+    ]
+  },
+  {
+    day:"Saturday", nutrients:{kcal:1070,protein:"36g",calcium:"620mg",iron:"7mg"},
+    meals:[
+      {name:"Breakfast",time:"7:30 AM",icon:"🌅",tip:"Weekends are great for a more relaxed breakfast — avocado on egg toast is a classic.",
+       foods:[
+        {name:"Mini egg & cheese omelette",portion:"1 egg + 15g cheese",tags:["protein","calcium","fat"]},
+        {name:"Avocado mash on wholemeal toast",portion:"2 tbsp avo + 1 slice",tags:["fat","fiber","iron"]},
+        {name:"Diced kiwi or orange segments",portion:"4–6 pieces",tags:["fiber"]},
+        {name:"Full-fat milk",portion:"120 ml",tags:["calcium","fat"]},
+      ]},
+      {name:"Morning snack",time:"10:00 AM",icon:"🍌",
+       foods:[
+        {name:"Almond butter rice cake",portion:"1 rice cake + 1 tsp",tags:["fat","protein","iron"]},
+        {name:"Sliced banana",portion:"½ medium",tags:["fiber"]},
+      ]},
+      {name:"Lunch",time:"12:30 PM",icon:"🍽️",
+       foods:[
+        {name:"Baked salmon fillet, flaked",portion:"40g",tags:["protein","fat"]},
+        {name:"Soft mashed potato with butter",portion:"4 tbsp",tags:["fat","fiber"]},
+        {name:"Steamed peas & sweet corn",portion:"3 tbsp",tags:["fiber","iron","protein"]},
+        {name:"Full-fat milk",portion:"100 ml",tags:["calcium","fat"]},
+      ]},
+      {name:"Afternoon snack",time:"3:30 PM",icon:"🍏",tip:"Stewed apple (no sugar) is gentle on the tummy and pairs perfectly with yogurt.",
+       foods:[
+        {name:"Full-fat Greek yogurt",portion:"80g",tags:["calcium","protein","fat"]},
+        {name:"Chia seeds",portion:"½ tsp",tags:["fat","fiber","calcium"]},
+        {name:"Soft stewed apple (no sugar)",portion:"2–3 tbsp",tags:["fiber"]},
+      ]},
+      {name:"Dinner",time:"6:00 PM",icon:"🌙",
+       foods:[
+        {name:"Mild chicken curry with coconut milk",portion:"40g chicken + sauce",tags:["protein","fat","iron"]},
+        {name:"Soft cooked millet",portion:"4 tbsp",tags:["fiber"]},
+        {name:"Wilted spinach on the side",portion:"1 handful",tags:["iron","calcium","fiber"]},
+      ]},
+    ]
+  },
+  {
+    day:"Sunday", nutrients:{kcal:1090,protein:"38g",calcium:"630mg",iron:"8mg"},
+    meals:[
+      {name:"Breakfast",time:"7:30 AM",icon:"🌅",
+       foods:[
+        {name:"Banana oat pancakes (egg + oats + banana)",portion:"2–3 small pancakes",tags:["protein","fiber","iron"]},
+        {name:"Full-fat Greek yogurt drizzle",portion:"3 tbsp",tags:["calcium","protein","fat"]},
+        {name:"Full-fat milk",portion:"120 ml",tags:["calcium","fat"]},
+      ]},
+      {name:"Morning snack",time:"10:00 AM",icon:"🍎",
+       foods:[
+        {name:"Cheese cubes + soft apple slices",portion:"20g cheese + ½ apple",tags:["calcium","fat","fiber"]},
+      ]},
+      {name:"Lunch",time:"12:30 PM",icon:"🍽️",tip:"Egg yolks are rich in choline, vitamin D, and healthy fat — great for toddler brains.",
+       foods:[
+        {name:"Soft scrambled eggs with finely chopped spinach",portion:"2 eggs",tags:["protein","fat","iron","calcium"]},
+        {name:"Wholemeal toast",portion:"1 slice",tags:["fiber","iron"]},
+        {name:"Diced tomatoes (deseeded)",portion:"2 tbsp",tags:["fiber"]},
+        {name:"Full-fat milk",portion:"100 ml",tags:["calcium","fat"]},
+      ]},
+      {name:"Afternoon snack",time:"3:30 PM",icon:"🥙",tip:"Hummus is a great plant-based protein and iron source for toddlers.",
+       foods:[
+        {name:"Hummus with soft pita fingers",portion:"2 tbsp hummus + ½ mini pita",tags:["protein","iron","fiber","fat"]},
+        {name:"Full-fat Greek yogurt",portion:"50g",tags:["calcium","protein","fat"]},
+        {name:"Chia seeds",portion:"½ tsp",tags:["fat","fiber","calcium"]},
+      ]},
+      {name:"Dinner",time:"6:00 PM",icon:"🌙",
+       foods:[
+        {name:"Slow-cooked beef & vegetable stew",portion:"40g beef + veg",tags:["protein","iron","fat"]},
+        {name:"Soft pearl barley or mashed potato",portion:"4 tbsp",tags:["fiber"]},
+        {name:"Steamed broccoli & carrots",portion:"3 tbsp",tags:["calcium","fiber","iron"]},
+      ]},
+    ]
+  },
+];
+
+const tagClass={protein:"b-protein",calcium:"b-calcium",iron:"b-iron",fat:"b-fat",fiber:"b-fiber"};
+const tagLabel={protein:"Protein",calcium:"Calcium",iron:"Iron",fat:"Healthy fat",fiber:"Fiber"};
+
+let currentDay=0;
+
+function showView(v,btn){
+  document.getElementById('view-week').style.display=v==='week'?'block':'none';
+  document.getElementById('view-day').style.display=v==='day'?'block':'none';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  if(v==='day') renderDay();
+}
+
+function renderDayNav(){
+  const nav=document.getElementById('day-nav');
+  nav.innerHTML=days.map((d,i)=>`<button class="day-btn${i===currentDay?' active':''}" onclick="setDay(${i})">${d.day}</button>`).join('');
+}
+
+function renderDay(){
+  renderDayNav();
+  const d=days[currentDay];
+  document.getElementById('nut-grid').innerHTML=`
+    <div class="nut-card"><div class="nut-label">Est. calories</div><div class="nut-val">${d.nutrients.kcal} kcal</div></div>
+    <div class="nut-card"><div class="nut-label">Protein</div><div class="nut-val">${d.nutrients.protein}</div></div>
+    <div class="nut-card"><div class="nut-label">Calcium</div><div class="nut-val">${d.nutrients.calcium}</div></div>
+    <div class="nut-card"><div class="nut-label">Iron</div><div class="nut-val">${d.nutrients.iron}</div></div>`;
+  let html='';
+  d.meals.forEach(m=>{
+    html+=`<div class="meal-card">
+      <div class="meal-hdr"><span class="meal-icon">${m.icon}</span><div><div class="meal-name">${m.name}</div><div class="meal-t">${m.time}</div></div></div>
+      <div class="meal-body"><div>`;
+    m.foods.forEach(f=>{
+      const badges=f.tags.map(t=>`<span class="tag ${tagClass[t]}">${tagLabel[t]}</span>`).join('');
+      html+=`<div class="food-row"><div class="food-name">${f.name}${badges?`<div class="food-tags">${badges}</div>`:''}</div><div class="food-portion">${f.portion}</div></div>`;
+    });
+    html+='</div>';
+    if(m.tip) html+=`<div class="tip"><span>💡</span><span>${m.tip}</span></div>`;
+    html+='</div></div>';
+  });
+  document.getElementById('day-meals').innerHTML=html;
+}
+
+function setDay(i){currentDay=i;renderDay();}
+</script>
+</body>
+</html>
