@@ -165,11 +165,11 @@
           <td><strong>Lunch</strong><span class="meal-time">12:30 PM</span></td>
           <td>Shredded chicken, soft millet, steamed broccoli & carrot</td>
           <td>Flaked salmon, sweet potato mash, steamed peas, milk</td>
-          <td>Soft tofu cubes, soft buckwheat, stir-fried bok choy, egg drop soup</td>
+          <td>Flaked salmon & tofu cubes, buckwheat, stir-fried bok choy, egg drop soup</td>
           <td>Chicken & barley porridge with pumpkin & tofu</td>
           <td>Chicken liver pâté on toast, soft pasta, steamed carrots & broccoli, milk</td>
           <td>Baked salmon, mashed potato, peas & corn, milk</td>
-          <td>Scrambled eggs with spinach, toast, tomatoes, milk</td>
+          <td>Scrambled eggs with spinach & flaked salmon, toast, tomatoes, milk</td>
         </tr>
         <tr>
           <td><strong>Afternoon snack</strong><span class="meal-time">3:30 PM</span></td>
@@ -183,11 +183,11 @@
         </tr>
         <tr>
           <td><strong>Dinner</strong><span class="meal-time">6:00 PM</span></td>
-          <td>Red lentil dal, soft pearl barley, spinach, milk</td>
+          <td>Red lentil dal with mashed sardines, pearl barley, spinach, milk</td>
           <td>Chicken & veg millet porridge, kai lan, sesame oil</td>
           <td>Minced beef buckwheat pasta, tomato sauce, parmesan, broccoli</td>
-          <td>Steamed fish fillet, soft buckwheat, silken tofu & spinach broth</td>
-          <td>Steamed egg with minced pork, soft millet, kai lan</td>
+          <td>Steamed salmon fillet, soft buckwheat, silken tofu & spinach broth</td>
+          <td>Steamed egg with pork & mashed sardines, millet, kai lan</td>
           <td>Mild chicken coconut curry, soft millet, wilted spinach</td>
           <td>Slow-cooked beef & veg stew, pearl barley or mashed potato, broccoli & carrots</td>
         </tr>
@@ -236,9 +236,10 @@ const days = [
         {name:"Soft rice cakes",portion:"2 pieces",tags:[]},
         {name:"Cucumber spears (peeled)",portion:"a few sticks",tags:["fiber"]},
       ]},
-      {name:"Dinner",time:"6:00 PM",icon:"🌙",tip:"Lentils are one of the best plant-based iron sources — great for toddlers.",
+      {name:"Dinner",time:"6:00 PM",icon:"🌙",tip:"Sardines are packed with omega-3, calcium (from soft bones), and iron — one of the best fish for toddlers.",
        foods:[
         {name:"Red lentil dal (mild, no chilli)",portion:"5–6 tbsp",tags:["protein","iron","fiber"]},
+        {name:"Canned sardines in water, mashed in (no salt)",portion:"30g",tags:["protein","fat","calcium"]},
         {name:"Soft pearl barley",portion:"4 tbsp cooked",tags:["fiber"]},
         {name:"Spinach stirred into dal",portion:"1 handful",tags:["iron","calcium"]},
         {name:"Full-fat milk",portion:"120 ml",tags:["calcium","fat"]},
@@ -297,10 +298,12 @@ const days = [
         {name:"Chia seeds",portion:"½ tsp",tags:["fat","fiber","calcium"]},
         {name:"Blueberries",portion:"small handful",tags:["fiber"]},
       ]},
-      {name:"Lunch",time:"12:30 PM",icon:"🍽️",tip:"Fortified tofu is an excellent calcium source alongside dairy.",
+      {name:"Lunch",time:"12:30 PM",icon:"🍽️",tip:"Salmon and tofu together deliver a powerful hit of protein, omega-3, and calcium.",
        foods:[
-        {name:"Soft tofu cubes, lightly pan-fried",portion:"60g",tags:["protein","calcium","iron"]},
-        {name:"Soft buckwheat groats",portion:"4 tbsp cooked",tags:["fiber","protein"]},portion:"3–4 tbsp",tags:["calcium","iron","fiber"]},
+        {name:"Flaked salmon (steamed or baked, no bones)",portion:"30g",tags:["protein","fat"]},
+        {name:"Soft tofu cubes, lightly pan-fried",portion:"40g",tags:["protein","calcium","iron"]},
+        {name:"Soft buckwheat groats",portion:"4 tbsp cooked",tags:["fiber","protein"]},
+        {name:"Stir-fried baby bok choy (no salt)",portion:"3–4 tbsp",tags:["calcium","iron","fiber"]},
         {name:"Egg drop soup (mild)",portion:"small bowl",tags:["protein"]},
       ]},
       {name:"Afternoon snack",time:"3:30 PM",icon:"🍌",
@@ -345,7 +348,7 @@ const days = [
       ]},
       {name:"Dinner",time:"6:00 PM",icon:"🌙",
        foods:[
-        {name:"Steamed fish fillet (snapper or cod)",portion:"40g",tags:["protein","fat"]},
+        {name:"Steamed salmon fillet, flaked",portion:"40g",tags:["protein","fat"]},
         {name:"Soft buckwheat groats",portion:"4 tbsp cooked",tags:["fiber","protein"]},
         {name:"Silken tofu & spinach in mild broth",portion:"small bowl",tags:["calcium","iron","protein"]},
       ]},
@@ -378,10 +381,12 @@ const days = [
         {name:"Chia seeds",portion:"½ tsp",tags:["fat","fiber","calcium"]},
         {name:"Mashed mango",portion:"2 tbsp",tags:["fiber"]},
       ]},
-      {name:"Dinner",time:"6:00 PM",icon:"🌙",
+      {name:"Dinner",time:"6:00 PM",icon:"🌙",tip:"Canned sardines mashed into dishes are an easy way to add omega-3 and calcium daily.",
        foods:[
-        {name:"Steamed egg with minced pork (蒸蛋)",portion:"40g pork + 1 egg",tags:["protein","fat","iron"]},
-        {name:"Soft cooked millet",portion:"4 tbsp",tags:["fiber"]},portion:"3 tbsp",tags:["calcium","iron","fiber"]},
+        {name:"Steamed egg with minced pork (蒸蛋)",portion:"30g pork + 1 egg",tags:["protein","fat","iron"]},
+        {name:"Canned sardines in water, mashed in (no salt)",portion:"25g",tags:["protein","fat","calcium"]},
+        {name:"Soft cooked millet",portion:"4 tbsp",tags:["fiber"]},
+        {name:"Stir-fried kai lan or spinach",portion:"3 tbsp",tags:["calcium","iron","fiber"]},
       ]},
     ]
   },
@@ -434,9 +439,10 @@ const days = [
        foods:[
         {name:"Cheese cubes + soft apple slices",portion:"20g cheese + ½ apple",tags:["calcium","fat","fiber"]},
       ]},
-      {name:"Lunch",time:"12:30 PM",icon:"🍽️",tip:"Egg yolks are rich in choline, vitamin D, and healthy fat — great for toddler brains.",
+      {name:"Lunch",time:"12:30 PM",icon:"🍽️",tip:"Flaked salmon mixed into scrambled eggs is a great way to sneak omega-3 into a familiar dish.",
        foods:[
         {name:"Soft scrambled eggs with finely chopped spinach",portion:"2 eggs",tags:["protein","fat","iron","calcium"]},
+        {name:"Flaked salmon (steamed, no bones)",portion:"30g",tags:["protein","fat"]},
         {name:"Wholemeal toast",portion:"1 slice",tags:["fiber","iron"]},
         {name:"Diced tomatoes (deseeded)",portion:"2 tbsp",tags:["fiber"]},
         {name:"Full-fat milk",portion:"100 ml",tags:["calcium","fat"]},
